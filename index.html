@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Aventura de las Vocales</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+<section id="startScreen" class="screen active"><div class="card hero">
+<h1>🌈 La Aventura de las Vocales 🍎</h1>
+<p>¡Aprende jugando las vocales, las frutas y los colores!</p>
+<div class="characters">A 🍎 &nbsp; E 🍓 &nbsp; I 🍇 &nbsp; O 🍊 &nbsp; U 🍐</div>
+<button class="main-btn" onclick="startGame()">▶ ¡COMENZAR A JUGAR!</button>
+<p class="small">Responde las preguntas y consigue estrellas ⭐</p>
+</div></section>
+
+<section id="gameScreen" class="screen">
+<header class="topbar"><div>⭐ Estrellas: <strong id="score">0</strong></div><div>Pregunta <strong id="progress">1/10</strong></div></header>
+<div class="card game-card">
+<div id="levelTag" class="tag">NIVEL 1</div>
+<div id="emoji" class="big-emoji">🍎</div>
+<h2 id="question">¿Con qué vocal empieza MANZANA?</h2>
+<div id="options" class="options"></div>
+<p id="feedback" class="feedback"></p>
+<button id="nextBtn" class="next-btn" onclick="nextQuestion()" disabled>Siguiente ➜</button>
+</div></section>
+
+<section id="endScreen" class="screen"><div class="card end-card">
+<div class="big-emoji">🏆</div><h1>¡FELICIDADES!</h1>
+<p id="finalMessage"></p><div class="stars" id="finalStars">⭐⭐⭐</div>
+<button class="main-btn" onclick="startGame()">🔄 JUGAR OTRA VEZ</button>
+</div></section>
+</main><script src="script.js"></script>
+</body></html>
