@@ -1,34 +1,107 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>La Aventura de las Vocales</title><link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#7c5cff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>La Aventura de las Vocales</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="app">
-<section id="startScreen" class="screen active"><div class="card hero">
-<h1>🌈 La Aventura de las Vocales 🍎</h1>
-<p>¡Aprende jugando las vocales, las frutas y los colores!</p>
-<div class="characters">A 🍎 &nbsp; E 🍓 &nbsp; I 🍇 &nbsp; O 🍊 &nbsp; U 🍐</div>
-<button class="main-btn" onclick="startGame()">▶ ¡COMENZAR A JUGAR!</button>
-<p class="small">Responde las preguntas y consigue estrellas ⭐</p>
-</div></section>
+  <main class="app">
 
-<section id="gameScreen" class="screen">
-<header class="topbar"><div>⭐ Estrellas: <strong id="score">0</strong></div><div>Pregunta <strong id="progress">1/10</strong></div></header>
-<div class="card game-card">
-<div id="levelTag" class="tag">NIVEL 1</div>
-<div id="emoji" class="big-emoji">🍎</div>
-<h2 id="question">¿Con qué vocal empieza MANZANA?</h2>
-<div id="options" class="options"></div>
-<p id="feedback" class="feedback"></p>
-<button id="nextBtn" class="next-btn" onclick="nextQuestion()" disabled>Siguiente ➜</button>
-</div></section>
+    <section id="home" class="screen active">
+      <div class="hero">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="sun">☀️</div>
+        <div class="logo">🌈</div>
+        <h1>La Aventura<br>de las Vocales</h1>
+        <p class="subtitle">¡Mira, escucha y aprende! 🥳</p>
 
-<section id="endScreen" class="screen"><div class="card end-card">
-<div class="big-emoji">🏆</div><h1>¡FELICIDADES!</h1>
-<p id="finalMessage"></p><div class="stars" id="finalStars">⭐⭐⭐</div>
-<button class="main-btn" onclick="startGame()">🔄 JUGAR OTRA VEZ</button>
-</div></section>
-</main><script src="script.js"></script>
-</body></html>
+        <div class="character" aria-hidden="true">🐰</div>
+
+        <button class="primary-btn big-btn" id="startBtn">
+          ▶️ ¡EMPEZAR!
+        </button>
+        <button class="secondary-btn" id="soundBtn">🔊 Sonido: activado</button>
+      </div>
+    </section>
+
+    <section id="learn" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" id="homeBtn" aria-label="Inicio">🏠</button>
+        <div class="progress-wrap">
+          <div class="progress-label">Vocal <span id="learnNumber">1</span> de 5</div>
+          <div class="progress"><div id="learnProgress" class="progress-fill"></div></div>
+        </div>
+        <div class="stars" id="starsLearn">⭐ 0</div>
+      </header>
+
+      <div class="learn-card">
+        <p class="instruction">👀 Conoce la vocal</p>
+        <div id="bigVowel" class="big-vowel">A</div>
+        <button id="speakVowelBtn" class="speak-btn">🔊 Escuchar</button>
+
+        <div class="example-card">
+          <div id="exampleEmoji" class="example-emoji">🍎</div>
+          <div>
+            <div id="exampleWord" class="example-word">MANZANA</div>
+            <div id="examplePhrase" class="example-phrase">A de manzana</div>
+          </div>
+        </div>
+
+        <p id="learnMessage" class="learn-message">👆 Toca la vocal para escucharla.</p>
+      </div>
+
+      <button class="primary-btn next-btn" id="learnNextBtn">¡YA LA APRENDÍ! →</button>
+    </section>
+
+    <section id="game" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" id="gameHomeBtn" aria-label="Inicio">🏠</button>
+        <div class="progress-wrap">
+          <div class="progress-label">Vocal <span id="gameNumber">A</span></div>
+          <div class="progress"><div id="gameProgress" class="progress-fill"></div></div>
+        </div>
+        <div class="stars" id="starsGame">⭐ 0</div>
+      </header>
+
+      <div class="game-card">
+        <div class="game-character">🐻</div>
+        <h2>¡Busca la vocal!</h2>
+        <p id="gameInstruction" class="game-instruction">Toca la <strong>A</strong></p>
+        <button id="repeatInstruction" class="repeat-btn">🔊 Escuchar</button>
+
+        <div id="options" class="options"></div>
+
+        <div id="feedback" class="feedback" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="reward" class="screen">
+      <div class="reward-card">
+        <div class="confetti">🎉 ✨ 🎊</div>
+        <div class="trophy">🏆</div>
+        <h1>¡Excelente!</h1>
+        <p>¡Conociste las 5 vocales!</p>
+
+        <div class="vowel-row">
+          <span>🅰️</span><span>🅴</span><span>🅸</span><span>🅾️</span><span>🆄</span>
+        </div>
+
+        <div class="final-stars" id="finalStars">⭐⭐⭐⭐⭐</div>
+        <p class="small-message">¡Eres un gran explorador! 🌟</p>
+
+        <button class="primary-btn big-btn" id="playAgainBtn">🔄 JUGAR OTRA VEZ</button>
+        <button class="secondary-btn" id="homeFromRewardBtn">🏠 Volver al inicio</button>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
