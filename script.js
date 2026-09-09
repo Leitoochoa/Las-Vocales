@@ -1,338 +1,330 @@
-// La Aventura de las Vocales - versión móvil para Inicial
+const state = {
+  stars: 0,
+  current: 0,
+  completed: new Set(),
+  materialIndex: 0,
+  sortingIndex: 0,
+  rIndex: 0
+};
 
-const vowels = [
+const recognitionItems = [
+  { emoji: "🍾", name: "Botella", phrase: "¡Es una botella! Podemos reutilizarla o reciclarla." },
+  { emoji: "📦", name: "Caja de cartón", phrase: "¡Es una caja de cartón! El cartón puede reciclarse." },
+  { emoji: "📄", name: "Papel", phrase: "¡Es papel! Podemos usarlo nuevamente y reciclarlo." },
+  { emoji: "🧢", name: "Tapa", phrase: "¡Es una tapa! También podemos darle otra utilidad." }
+];
+
+const materialQuestions = [
   {
-    letter: "A",
-    emoji: "✈️",
-    word: "AVIÓN",
-    phrase: "A de avión"
+    emoji: "🍾", name: "Botella", answer: "Plástico",
+    options: [["🧴", "Plástico"], ["📄", "Papel"], ["📦", "Cartón"]]
   },
   {
-    letter: "E",
-    emoji: "⭐",
-    word: "ESTRELLA",
-    phrase: "E de estrella"
+    emoji: "📦", name: "Caja", answer: "Cartón",
+    options: [["🥫", "Metal"], ["📦", "Cartón"], ["🧴", "Plástico"]]
   },
   {
-    letter: "I",
-    emoji: "🦎",
-    word: "IGUANA",
-    phrase: "I de iguana"
+    emoji: "📄", name: "Hoja", answer: "Papel",
+    options: [["📄", "Papel"], ["🍾", "Plástico"], ["🥫", "Metal"]]
   },
   {
-    letter: "O",
-    emoji: "🐻",
-    word: "OSO",
-    phrase: "O de oso"
-  },
-  {
-    letter: "U",
-    emoji: "🍇",
-    word: "UVAS",
-    phrase: "U de uvas"
+    emoji: "🥫", name: "Lata", answer: "Metal",
+    options: [["📦", "Cartón"], ["🥫", "Metal"], ["📄", "Papel"]]
   }
 ];
 
-let current = 0;
-let stars = 0;
-let soundEnabled = true;
-let gameLocked = false;
+const sortingQuestions = [
+  {
+    emoji: "🍾", name: "Botella de plástico", answer: "plastic",
+    bins: [
+      ["📄", "Papel y cartón", "paper"],
+      ["🧴", "Plásticos", "plastic"],
+      ["🍌", "Orgánicos", "organic"]
+    ]
+  },
+  {
+    emoji: "📦", name: "Caja de cartón", answer: "paper",
+    bins: [
+      ["📄", "Papel y cartón", "paper"],
+      ["🧴", "Plásticos", "plastic"],
+      ["🍌", "Orgánicos", "organic"]
+    ]
+  },
+  {
+    emoji: "🍌", name: "Cáscara de banana", answer: "organic",
+    bins: [
+      ["📄", "Papel y cartón", "paper"],
+      ["🧴", "Plásticos", "plastic"],
+      ["🍌", "Orgánicos", "organic"]
+    ]
+  },
+  {
+    emoji: "🥫", name: "Lata", answer: "plastic",
+    bins: [
+      ["📄", "Papel y cartón", "paper"],
+      ["🥫", "Envases", "plastic"],
+      ["🍌", "Orgánicos", "organic"]
+    ]
+  }
+];
 
-const screens = {
-  home: document.getElementById("home"),
-  learn: document.getElementById("learn"),
-  game: document.getElementById("game"),
-  reward: document.getElementById("reward")
-};
+const threeRQuestions = [
+  {
+    scenario: "🛍️ Tenemos muchas bolsas. Podemos llevar una bolsa reutilizable para usar menos bolsas nuevas.",
+    answer: "Reducir"
+  },
+  {
+    scenario: "🧴 Tenemos una botella limpia que todavía sirve. Podemos convertirla en una maceta.",
+    answer: "Reutilizar"
+  },
+  {
+    scenario: "📦 Tenemos cartón usado. Podemos separarlo para que sea aprovechado nuevamente.",
+    answer: "Reciclar"
+  },
+  {
+    scenario: "📄 Podemos usar las dos caras de una hoja antes de desecharla.",
+    answer: "Reutilizar"
+  }
+];
 
-function showScreen(name) {
-  Object.values(screens).forEach(screen => screen.classList.remove("active"));
-  screens[name].classList.add("active");
-  window.scrollTo(0, 0);
+const $ = (id) => document.getElementById(id);
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function speak(text, rate = 0.55) {
-  if (!soundEnabled || !("speechSynthesis" in window)) return;
-
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
-
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "es-ES";
-  utterance.rate = rate;       // Más lento para que los niños distingan cada palabra.
-  utterance.pitch = 1.12;      // Tono ligeramente infantil, sin exagerarlo.
-  utterance.volume = 1;
-  window.speechSynthesis.speak(utterance);
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "es-ES";
+  u.rate = 0.78;
+  u.pitch = 1.15;
+  u.volume = 1;
+  window.speechSynthesis.speak(u);
 }
 
-function speakVowelLesson(item) {
-  if (!soundEnabled || !("speechSynthesis" in window)) return;
+function addStar(amount = 1) {
+  state.stars += amount;
+  $("stars").textContent = state.stars;
+}
 
-  window.speechSynthesis.cancel();
+function feedback(id, text, good = true) {
+  const el = $(id);
+  el.textContent = text;
+  el.style.color = good ? "#3f6212" : "#c92a2a";
+}
 
-  // Separamos la vocal, la palabra y la relación para dejar pausas claras.
-  const parts = [
-    `Vocal ${item.letter}.`,
-    `${item.letter}.`,
-    `${item.word}.`,
-    `${item.phrase}.`
-  ];
+function updateProgress(id, current, total) {
+  $(id).style.width = `${Math.min(100, (current / total) * 100)}%`;
+}
 
-  parts.forEach((text, index) => {
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "es-ES";
-    utterance.rate = 0.52;
-    utterance.pitch = 1.12;
-    utterance.volume = 1;
-    utterance.onstart = () => {};
-    window.speechSynthesis.speak(utterance);
+function loadRecognition() {
+  const item = recognitionItems[state.current];
+  $("recognitionArea").innerHTML = `
+    <div class="object-card">
+      <button class="tap-object" id="tapRecognition" aria-label="Tocar ${item.name}">
+        <div class="big-emoji">${item.emoji}</div>
+      </button>
+      <div class="object-name">${item.name}</div>
+      <p>👆 Tócame para escuchar</p>
+    </div>
+  `;
+  $("next1").disabled = true;
+  $("next1").textContent = state.current === recognitionItems.length - 1 ? "Terminar misión ➜" : "Siguiente ➜";
+  updateProgress("progress1", state.current, recognitionItems.length);
 
-    // Una pausa natural entre cada idea.
-    if (index < parts.length - 1) {
-      const pause = new SpeechSynthesisUtterance(" ");
-      pause.lang = "es-ES";
-      pause.rate = 0.1;
-      pause.volume = 0;
-      window.speechSynthesis.speak(pause);
+  $("tapRecognition").addEventListener("click", () => {
+    speak(item.phrase);
+    $("next1").disabled = false;
+    if (!state.completed.has(`r-${state.current}`)) {
+      addStar();
+      state.completed.add(`r-${state.current}`);
     }
   });
 }
 
-function playSuccessSound() {
-  if (!soundEnabled) return;
-  const AudioContext = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContext) return;
+function loadMaterialQuestion() {
+  const q = materialQuestions[state.materialIndex];
+  $("materialArea").innerHTML = `
+    <div class="object-card">
+      <div class="big-emoji">${q.emoji}</div>
+      <div class="object-name">${q.name}</div>
+      <p><strong>¿De qué material es?</strong></p>
+      <div class="options">
+        ${q.options.map((o, i) => `
+          <button class="option" data-answer="${o[1]}" data-index="${i}">
+            <span class="option-emoji">${o[0]}</span>${o[1]}
+          </button>
+        `).join("")}
+      </div>
+    </div>
+  `;
+  feedback("feedback2", "");
+  updateProgress("progress2", state.materialIndex, materialQuestions.length);
 
-  const ctx = new AudioContext();
-  const now = ctx.currentTime;
-
-  [523.25, 659.25, 783.99].forEach((frequency, index) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = "sine";
-    osc.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.0001, now + index * 0.08);
-    gain.gain.exponentialRampToValueAtTime(0.15, now + index * 0.08 + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.08 + 0.22);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now + index * 0.08);
-    osc.stop(now + index * 0.08 + 0.25);
-  });
-}
-
-function playWrongSound() {
-  if (!soundEnabled) return;
-  const AudioContext = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContext) return;
-
-  const ctx = new AudioContext();
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-
-  osc.type = "triangle";
-  osc.frequency.value = 190;
-  gain.gain.setValueAtTime(0.08, ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.18);
-
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-
-  osc.start();
-  osc.stop(ctx.currentTime + 0.2);
-}
-
-function updateStars() {
-  document.getElementById("starsLearn").textContent = `⭐ ${stars}`;
-  document.getElementById("starsGame").textContent = `⭐ ${stars}`;
-  document.getElementById("finalStars").textContent = "⭐".repeat(Math.min(stars, 10));
-}
-
-function updateLearn() {
-  const item = vowels[current];
-
-  document.getElementById("learnNumber").textContent = current + 1;
-  document.getElementById("learnProgress").style.width =
-    `${((current + 1) / vowels.length) * 100}%`;
-
-  document.getElementById("bigVowel").textContent = item.letter;
-  document.getElementById("exampleEmoji").textContent = item.emoji;
-  document.getElementById("exampleWord").textContent = item.word;
-  document.getElementById("examplePhrase").textContent = item.phrase;
-  document.getElementById("learnMessage").textContent =
-    `Esta es la ${item.letter}. ¡Escúchala! 👂`;
-
-  setTimeout(() => speakVowelLesson(item), 300);
-}
-
-function createOptions(correctLetter) {
-  const letters = vowels.map(v => v.letter);
-  const wrongLetters = letters.filter(letter => letter !== correctLetter);
-
-  // 2 o 4 opciones dependiendo del tamaño de pantalla.
-  const amount = window.innerWidth >= 700 ? 4 : 4;
-  const shuffledWrong = shuffle(wrongLetters).slice(0, amount - 1);
-  const options = shuffle([correctLetter, ...shuffledWrong]);
-
-  const container = document.getElementById("options");
-  container.innerHTML = "";
-
-  options.forEach(letter => {
-    const button = document.createElement("button");
-    button.className = "option";
-    button.textContent = letter;
-    button.setAttribute("aria-label", `Vocal ${letter}`);
-    button.addEventListener("click", () => checkAnswer(letter, button));
-    container.appendChild(button);
-  });
-}
-
-function updateGame() {
-  const item = vowels[current];
-
-  document.getElementById("gameNumber").textContent = item.letter;
-  document.getElementById("gameProgress").style.width =
-    `${((current + 1) / vowels.length) * 100}%`;
-
-  document.getElementById("gameInstruction").innerHTML =
-    `Toca la <strong>${item.letter}</strong>`;
-
-  document.getElementById("feedback").textContent = "";
-  document.getElementById("feedback").className = "feedback";
-
-  gameLocked = false;
-  createOptions(item.letter);
-
-  setTimeout(() => speak(`Busca la vocal ${item.letter}.`, 0.55), 300);
-}
-
-function checkAnswer(letter, button) {
-  if (gameLocked) return;
-
-  const correct = vowels[current].letter;
-
-  if (letter === correct) {
-    gameLocked = true;
-    button.classList.add("correct");
-    stars++;
-    updateStars();
-    playSuccessSound();
-
-    const feedback = document.getElementById("feedback");
-    feedback.textContent = "🎉 ¡Muy bien! ¡Lo encontraste!";
-    feedback.className = "feedback good";
-
-    speak("¡Muy bien! ¡Excelente!", 0.58);
-
-    setTimeout(() => {
-      current++;
-
-      if (current >= vowels.length) {
-        showReward();
+  document.querySelectorAll("#materialArea .option").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const correct = btn.dataset.answer === q.answer;
+      if (correct) {
+        btn.classList.add("correct");
+        feedback("feedback2", "🎉 ¡Muy bien! Esa es la respuesta correcta.");
+        speak("¡Muy bien! Esa es la respuesta correcta.");
+        if (!state.completed.has(`m-${state.materialIndex}`)) {
+          addStar();
+          state.completed.add(`m-${state.materialIndex}`);
+        }
+        setTimeout(() => {
+          state.materialIndex++;
+          if (state.materialIndex < materialQuestions.length) loadMaterialQuestion();
+          else {
+            speak("¡Excelente! Vamos a clasificar los residuos.");
+            showScreen("mission3");
+            loadSortingQuestion();
+          }
+        }, 900);
       } else {
-        updateGame();
+        btn.classList.add("wrong");
+        feedback("feedback2", "💭 Casi. Mira las opciones e inténtalo otra vez.", false);
+        speak("Casi. Inténtalo otra vez.");
+        setTimeout(() => btn.classList.remove("wrong"), 400);
       }
-    }, 1250);
+    });
+  });
+}
+
+function loadSortingQuestion() {
+  const q = sortingQuestions[state.sortingIndex];
+  $("sortingArea").innerHTML = `
+    <div class="sort-item">
+      <div class="big-emoji">${q.emoji}</div>
+      <div class="object-name">${q.name}</div>
+      <div class="sort-question">¿Dónde debe ir?</div>
+    </div>
+    <div class="bins">
+      ${q.bins.map(b => `
+        <button class="bin bin-${b[2]}" data-bin="${b[2]}">
+          <span class="bin-emoji">${b[0]}</span>${b[1]}
+        </button>
+      `).join("")}
+    </div>
+  `;
+  feedback("feedback3", "");
+  updateProgress("progress3", state.sortingIndex, sortingQuestions.length);
+
+  document.querySelectorAll("#sortingArea .bin").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const correct = btn.dataset.bin === q.answer;
+      if (correct) {
+        btn.classList.add("correct");
+        feedback("feedback3", "🌟 ¡Correcto! ¡Buen trabajo, Guardián!");
+        speak("¡Correcto! ¡Buen trabajo, Guardián!");
+        if (!state.completed.has(`s-${state.sortingIndex}`)) {
+          addStar();
+          state.completed.add(`s-${state.sortingIndex}`);
+        }
+        setTimeout(() => {
+          state.sortingIndex++;
+          if (state.sortingIndex < sortingQuestions.length) loadSortingQuestion();
+          else {
+            speak("¡Muy bien! Ahora aprenderemos las tres R.");
+            showScreen("mission4");
+            loadThreeR();
+          }
+        }, 900);
+      } else {
+        btn.classList.add("wrong");
+        feedback("feedback3", "💭 Ese no es. ¡Prueba con otro recipiente!", false);
+        speak("Ese no es. Prueba con otro recipiente.");
+        setTimeout(() => btn.classList.remove("wrong"), 400);
+      }
+    });
+  });
+}
+
+function loadThreeR() {
+  const q = threeRQuestions[state.rIndex];
+  const choices = [
+    ["⬇️", "Reducir"],
+    ["🔄", "Reutilizar"],
+    ["♻️", "Reciclar"]
+  ];
+  $("threeRArea").innerHTML = `
+    <div class="three-r-card">
+      <div class="scenario">${q.scenario}</div>
+      <p><strong>¿Qué acción representa?</strong></p>
+      <div class="three-r-options">
+        ${choices.map(c => `
+          <button class="r-option" data-answer="${c[1]}">
+            <span class="r-icon">${c[0]}</span>${c[1]}
+          </button>
+        `).join("")}
+      </div>
+    </div>
+  `;
+  feedback("feedback4", "");
+  updateProgress("progress4", state.rIndex, threeRQuestions.length);
+
+  document.querySelectorAll("#threeRArea .r-option").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const correct = btn.dataset.answer === q.answer;
+      if (correct) {
+        btn.classList.add("correct");
+        feedback("feedback4", "🎉 ¡Excelente! Cuidar el planeta es tarea de todos.");
+        speak("¡Excelente! Cuidar el planeta es tarea de todos.");
+        if (!state.completed.has(`3r-${state.rIndex}`)) {
+          addStar();
+          state.completed.add(`3r-${state.rIndex}`);
+        }
+        setTimeout(() => {
+          state.rIndex++;
+          if (state.rIndex < threeRQuestions.length) loadThreeR();
+          else {
+            $("finalStars").textContent = state.stars;
+            speak("¡Misión cumplida! Ahora eres un verdadero Guardián del Reciclaje.");
+            showScreen("finish");
+          }
+        }, 1000);
+      } else {
+        btn.classList.add("wrong");
+        feedback("feedback4", "💭 Piensa en la acción que podemos realizar.", false);
+        speak("Piensa y vuelve a intentarlo.");
+        setTimeout(() => btn.classList.remove("wrong"), 400);
+      }
+    });
+  });
+}
+
+$("startBtn").addEventListener("click", () => {
+  state.current = 0;
+  speak("¡Hola, Guardián! Vamos a aprender sobre el reciclaje. Primero vamos a conocer algunos residuos.");
+  showScreen("mission1");
+  loadRecognition();
+});
+
+$("next1").addEventListener("click", () => {
+  state.current++;
+  if (state.current < recognitionItems.length) {
+    loadRecognition();
   } else {
-    button.classList.add("wrong");
-    playWrongSound();
-
-    const feedback = document.getElementById("feedback");
-    feedback.textContent = "💛 ¡Casi! Inténtalo otra vez.";
-    feedback.className = "feedback try";
-
-    speak(`Casi. Busca la vocal ${correct}.`, 0.55);
-
-    setTimeout(() => button.classList.remove("wrong"), 450);
-  }
-}
-
-function showReward() {
-  updateStars();
-  showScreen("reward");
-  setTimeout(() => speak("¡Excelente! Conociste todas las vocales. ¡Eres un gran explorador!"), 400);
-}
-
-function shuffle(array) {
-  return [...array].sort(() => Math.random() - 0.5);
-}
-
-function startGame() {
-  current = 0;
-  stars = 0;
-  updateStars();
-  showScreen("learn");
-  updateLearn();
-}
-
-document.getElementById("startBtn").addEventListener("click", startGame);
-
-document.getElementById("soundBtn").addEventListener("click", () => {
-  soundEnabled = !soundEnabled;
-  const btn = document.getElementById("soundBtn");
-  btn.textContent = soundEnabled ? "🔊 Sonido: activado" : "🔇 Sonido: apagado";
-
-  if (soundEnabled) {
-    speak("Sonido activado");
-  } else if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
+    speak("¡Excelente! Ahora vamos a descubrir de qué material son los objetos.");
+    showScreen("mission2");
+    loadMaterialQuestion();
   }
 });
 
-document.getElementById("homeBtn").addEventListener("click", () => {
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+$("restartBtn").addEventListener("click", () => {
+  state.stars = 0;
+  state.current = 0;
+  state.materialIndex = 0;
+  state.sortingIndex = 0;
+  state.rIndex = 0;
+  state.completed.clear();
+  $("stars").textContent = "0";
+  $("finalStars").textContent = "0";
   showScreen("home");
 });
 
-document.getElementById("gameHomeBtn").addEventListener("click", () => {
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  showScreen("home");
-});
-
-document.getElementById("speakVowelBtn").addEventListener("click", () => {
-  const item = vowels[current];
-  speakVowelLesson(item);
-});
-
-document.getElementById("bigVowel").addEventListener("click", () => {
-  const item = vowels[current];
-  speakVowelLesson(item);
-});
-
-document.getElementById("learnNextBtn").addEventListener("click", () => {
-  current++;
-
-  if (current >= vowels.length) {
-    current = 0;
-    showScreen("game");
-    updateGame();
-  } else {
-    updateLearn();
-  }
-});
-
-document.getElementById("repeatInstruction").addEventListener("click", () => {
-  speak(`Busca la vocal ${vowels[current].letter}.`);
-});
-
-document.getElementById("playAgainBtn").addEventListener("click", startGame);
-
-document.getElementById("homeFromRewardBtn").addEventListener("click", () => {
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  showScreen("home");
-});
-
-// Evita zoom accidental con doble toque en algunos navegadores móviles.
-let lastTouchEnd = 0;
-document.addEventListener("touchend", event => {
-  const now = Date.now();
-  if (now - lastTouchEnd <= 300) event.preventDefault();
-  lastTouchEnd = now;
-}, { passive: false });
-
-// Mensaje inicial.
-window.addEventListener("load", () => {
-  updateStars();
-});
+loadRecognition();

@@ -3,105 +3,117 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#7c5cff">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>La Aventura de las Vocales</title>
+  <meta name="theme-color" content="#74b816">
+  <title>Guardianes del Reciclaje</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">♻️</div>
+        <div>
+          <h1>Guardianes del Reciclaje</h1>
+          <p>¡Aprendemos jugando!</p>
+        </div>
+      </div>
+      <div class="score-box">
+        <span>⭐</span>
+        <strong id="stars">0</strong>
+      </div>
+    </header>
 
     <section id="home" class="screen active">
       <div class="hero">
-        <div class="cloud cloud1"></div>
-        <div class="cloud cloud2"></div>
-        <div class="sun">☀️</div>
-        <div class="logo">🌈</div>
-        <h1>La Aventura<br>de las Vocales</h1>
-        <p class="subtitle">¡Mira, escucha y aprende! 🥳</p>
+        <div class="hero-character">🧒♻️</div>
+        <h2>¡Hola, Guardián!</h2>
+        <p>Ayuda a cuidar nuestro planeta mientras aprendes a reconocer, reutilizar y clasificar los residuos.</p>
+        <button class="primary big" id="startBtn">🚀 Empezar</button>
+      </div>
 
-        <div class="character" aria-hidden="true">🐰</div>
-
-        <button class="primary-btn big-btn" id="startBtn">
-          ▶️ ¡EMPEZAR!
-        </button>
-        <button class="secondary-btn" id="soundBtn">🔊 Sonido: activado</button>
+      <div class="missions-preview">
+        <div class="mission-card">
+          <span>👀</span>
+          <strong>1. Conozco</strong>
+          <small>Reconoce objetos</small>
+        </div>
+        <div class="mission-card">
+          <span>🧠</span>
+          <strong>2. Identifico</strong>
+          <small>Descubre materiales</small>
+        </div>
+        <div class="mission-card">
+          <span>♻️</span>
+          <strong>3. Clasifico</strong>
+          <small>¡Lleva cada residuo!</small>
+        </div>
+        <div class="mission-card">
+          <span>🌱</span>
+          <strong>4. Las 3R</strong>
+          <small>Reduce, reutiliza y recicla</small>
+        </div>
       </div>
     </section>
 
-    <section id="learn" class="screen">
-      <header class="topbar">
-        <button class="icon-btn" id="homeBtn" aria-label="Inicio">🏠</button>
-        <div class="progress-wrap">
-          <div class="progress-label">Vocal <span id="learnNumber">1</span> de 5</div>
-          <div class="progress"><div id="learnProgress" class="progress-fill"></div></div>
-        </div>
-        <div class="stars" id="starsLearn">⭐ 0</div>
-      </header>
-
-      <div class="learn-card">
-        <p class="instruction">👀 Conoce la vocal</p>
-        <div id="bigVowel" class="big-vowel">A</div>
-        <button id="speakVowelBtn" class="speak-btn">🔊 Escuchar</button>
-
-        <div class="example-card">
-          <div id="exampleEmoji" class="example-emoji">🍎</div>
-          <div>
-            <div id="exampleWord" class="example-word">MANZANA</div>
-            <div id="examplePhrase" class="example-phrase">A de manzana</div>
-          </div>
-        </div>
-
-        <p id="learnMessage" class="learn-message">👆 Toca la vocal para escucharla.</p>
+    <section id="mission1" class="screen">
+      <div class="mission-title">
+        <span class="badge">MISIÓN 1</span>
+        <h2>👀 Conozcamos los residuos</h2>
+        <p>Toca el objeto para conocerlo.</p>
       </div>
-
-      <button class="primary-btn next-btn" id="learnNextBtn">¡YA LA APRENDÍ! →</button>
+      <div id="recognitionArea" class="activity"></div>
+      <div class="progress"><div id="progress1"></div></div>
+      <button class="secondary" id="next1" disabled>Siguiente ➜</button>
     </section>
 
-    <section id="game" class="screen">
-      <header class="topbar">
-        <button class="icon-btn" id="gameHomeBtn" aria-label="Inicio">🏠</button>
-        <div class="progress-wrap">
-          <div class="progress-label">Vocal <span id="gameNumber">A</span></div>
-          <div class="progress"><div id="gameProgress" class="progress-fill"></div></div>
-        </div>
-        <div class="stars" id="starsGame">⭐ 0</div>
-      </header>
-
-      <div class="game-card">
-        <div class="game-character">🐻</div>
-        <h2>¡Busca la vocal!</h2>
-        <p id="gameInstruction" class="game-instruction">Toca la <strong>A</strong></p>
-        <button id="repeatInstruction" class="repeat-btn">🔊 Escuchar</button>
-
-        <div id="options" class="options"></div>
-
-        <div id="feedback" class="feedback" aria-live="polite"></div>
+    <section id="mission2" class="screen">
+      <div class="mission-title">
+        <span class="badge">MISIÓN 2</span>
+        <h2>🧠 ¿De qué material es?</h2>
+        <p>Escoge la respuesta correcta.</p>
       </div>
+      <div id="materialArea" class="activity"></div>
+      <div class="feedback" id="feedback2"></div>
+      <div class="progress"><div id="progress2"></div></div>
     </section>
 
-    <section id="reward" class="screen">
-      <div class="reward-card">
-        <div class="confetti">🎉 ✨ 🎊</div>
+    <section id="mission3" class="screen">
+      <div class="mission-title">
+        <span class="badge">MISIÓN 3</span>
+        <h2>♻️ ¡A clasificar!</h2>
+        <p>Toca el recipiente donde debe ir el residuo.</p>
+      </div>
+      <div id="sortingArea" class="activity"></div>
+      <div class="feedback" id="feedback3"></div>
+      <div class="progress"><div id="progress3"></div></div>
+    </section>
+
+    <section id="mission4" class="screen">
+      <div class="mission-title">
+        <span class="badge">MISIÓN 4</span>
+        <h2>🌱 Las 3R</h2>
+        <p>¿Qué podemos hacer para cuidar nuestro planeta?</p>
+      </div>
+      <div id="threeRArea" class="activity"></div>
+      <div class="feedback" id="feedback4"></div>
+      <div class="progress"><div id="progress4"></div></div>
+    </section>
+
+    <section id="finish" class="screen">
+      <div class="finish-card">
+        <div class="confetti">🎉 ⭐ 🌎 ⭐ 🎉</div>
         <div class="trophy">🏆</div>
-        <h1>¡Excelente!</h1>
-        <p>¡Conociste las 5 vocales!</p>
-
-        <div class="vowel-row">
-          <span>🅰️</span><span>🅴</span><span>🅸</span><span>🅾️</span><span>🆄</span>
-        </div>
-
-        <div class="final-stars" id="finalStars">⭐⭐⭐⭐⭐</div>
-        <p class="small-message">¡Eres un gran explorador! 🌟</p>
-
-        <button class="primary-btn big-btn" id="playAgainBtn">🔄 JUGAR OTRA VEZ</button>
-        <button class="secondary-btn" id="homeFromRewardBtn">🏠 Volver al inicio</button>
+        <h2>¡Misión cumplida!</h2>
+        <p>Has completado todas las misiones.</p>
+        <div class="final-stars">⭐ <strong id="finalStars">0</strong></div>
+        <h3>¡Eres un verdadero Guardián del Reciclaje!</h3>
+        <p class="small-text">Recuerda: cada pequeña acción ayuda a cuidar nuestro planeta.</p>
+        <button class="primary big" id="restartBtn">🔄 Jugar otra vez</button>
       </div>
     </section>
-
   </main>
 
-  <div id="toast" class="toast" role="status"></div>
+  <div id="toast" class="toast" aria-live="polite"></div>
   <script src="script.js"></script>
 </body>
 </html>
