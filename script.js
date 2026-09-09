@@ -11,7 +11,7 @@ const recognitionItems = [
   { emoji: "🍾", name: "Botella", phrase: "¡Es una botella! Podemos reutilizarla o reciclarla." },
   { emoji: "📦", name: "Caja de cartón", phrase: "¡Es una caja de cartón! El cartón puede reciclarse." },
   { emoji: "📄", name: "Papel", phrase: "¡Es papel! Podemos usarlo nuevamente y reciclarlo." },
-  { emoji: "🥤", name: "Tapa", phrase: "¡Esto es un vaso! También podemos darle otra utilidad." }
+  { emoji: "🥤", name: "Vaso", phrase: "¡Esto es un vaso! También podemos darle otra utilidad." }
 ];
 
 const materialQuestions = [
